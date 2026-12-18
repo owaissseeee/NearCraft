@@ -1,0 +1,304 @@
+@import "tailwindcss";
+
+html,
+body {
+  background-color: #09090B;
+  color: #FAFAFA;
+  color-scheme: dark;
+}
+
+:root {
+  --bg-canvas: #09090B;
+  --bg-surface: #111114;
+  --bg-elevated: #18181C;
+  --ink-primary: #FAFAFA;
+  --ink-secondary: #A1A1AA;
+  --ink-muted: #71717A;
+  --accent-champagne: #E5D3B3;
+  --accent-ivory: #E5D3B3;
+  --accent-sage: #E5D3B3;
+  --border-hairline: #242429;
+  --border-hover: rgba(229, 211, 179, 0.32);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@theme inline {
+  --font-sans: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  min-height: 100dvh;
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+input,
+textarea,
+select {
+  caret-color: #E5D3B3;
+  transition:
+    border-color 160ms ease,
+    box-shadow 180ms ease,
+    background-color 160ms ease;
+}
+
+::selection {
+  background: rgba(229, 211, 179, 0.12);
+  color: #E5D3B3;
+}
+
+/* Native scrollbar harmonized with obsidian palette */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #09090B;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(229, 211, 179, 0.18);
+  border-radius: 4px;
+  border: 2px solid #09090B;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(229, 211, 179, 0.32);
+}
+
+.font-serif-editorial {
+  font-family: var(--font-serif);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile UI micro-interactions */
+.btn-tactile {
+  cursor: pointer;
+  transition:
+    transform 130ms var(--ease-out),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    opacity 160ms ease,
+    box-shadow 180ms ease;
+  touch-action: manipulation;
+  will-change: transform;
+}
+
+.btn-tactile:active:not(:disabled) {
+  transform: scale(0.95);
+  box-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-tactile:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px -10px rgba(229, 211, 179, 0.34);
+  }
+  .btn-tactile:active:not(:disabled) {
+    transform: scale(0.95) translateY(0);
+    box-shadow: none;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-editorial {
+    transition:
+      transform 340ms var(--ease-out),
+      border-color 240ms ease,
+      background-color 200ms ease,
+      box-shadow 280ms var(--ease-out);
+  }
+
+  .card-editorial:hover {
+    transform: translateY(-6px);
+    border-color: rgba(229, 211, 179, 0.45);
+    background-color: #18181C;
+    box-shadow:
+      0 20px 42px -18px rgba(0, 0, 0, 0.85),
+      0 0 0 1px rgba(229, 211, 179, 0.14);
+  }
+}
+
+/* Obsidian Atelier navigation underline & spotlight cards */
+.nav-item {
+  position: relative;
+}
+
+.nav-item::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1px;
+  background: #E5D3B3;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav-item:hover::after,
+.nav-item.active::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.spotlight-card {
+  position: relative;
+  transition:
+    transform 450ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 300ms ease,
+    background-color 220ms ease;
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    480px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(229, 211, 179, 0.14),
+    transparent 45%
+  );
+  opacity: 0;
+  transition: opacity 260ms ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .spotlight-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(229, 211, 179, 0.48);
+  }
+}
+
+.portrait-zoom {
+  transition: transform 750ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.spotlight-card:hover .portrait-zoom {
+  transform: scale(1.04);
+}
+
+.reveal-mask {
+  overflow: hidden;
+  display: block;
+}
+
+@keyframes maskSlideUp {
+  0% {
+    transform: translateY(108%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0%);
+    opacity: 1;
+  }
+}
+
+.reveal-line {
+  display: inline-block;
+  animation: maskSlideUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Tactile dark range slider with active track fill (--range-pct) */
+input[type="range"].nearcraft-range {
+  --range-pct: 50%;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 3px;
+  background: linear-gradient(
+    to right,
+    #E5D3B3 0%,
+    #E5D3B3 var(--range-pct),
+    rgba(255, 255, 255, 0.14) var(--range-pct),
+    rgba(255, 255, 255, 0.14) 100%
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].nearcraft-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  background: #E5D3B3;
+  border: 2px solid #09090B;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  transition: transform 140ms var(--ease-out), box-shadow 140ms ease;
+}
+
+input[type="range"].nearcraft-range:hover::-webkit-slider-thumb {
+  transform: scale(1.1);
+}
+
+input[type="range"].nearcraft-range:active::-webkit-slider-thumb {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 4px rgba(229, 211, 179, 0.2);
+}
+
+input[type="range"].nearcraft-range::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  background: #E5D3B3;
+  border: 2px solid #09090B;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  transition: transform 140ms var(--ease-out);
+}
+
+:focus-visible {
+  outline: 2px solid #E5D3B3;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .btn-tactile,
+  .card-editorial,
+  .spotlight-card,
+  .portrait-zoom,
+  .nav-item::after,
+  .reveal-line,
+  input[type="range"].nearcraft-range::-webkit-slider-thumb {
+    transition-property: opacity, background-color, border-color, color;
+    transition-duration: 120ms;
+    transform: none !important;
+    animation: none !important;
+  }
+}
