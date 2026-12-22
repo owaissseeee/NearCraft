@@ -134,7 +134,7 @@ export function HeroEditorial({
         }
         const alpha =
           themeRef.current === "light"
-            ? 0.055 + (r / rows) * 0.115
+            ? 0.085 + (r / rows) * 0.145
             : 0.045 + (r / rows) * 0.095;
         ctx.strokeStyle =
           themeRef.current === "light"
@@ -267,7 +267,7 @@ export function HeroEditorial({
           className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ${
             videoReady
               ? theme === "light"
-                ? "opacity-15 grayscale contrast-125"
+                ? "opacity-30 grayscale contrast-125 brightness-110"
                 : "opacity-90"
               : "opacity-0"
           }`}
@@ -292,7 +292,7 @@ export function HeroEditorial({
           aria-hidden="true"
           className={`pointer-events-none absolute inset-0 transition-colors duration-300 ${
             theme === "light"
-              ? "bg-gradient-to-t from-[#EAE6DF] via-[#EAE6DF]/72 to-[#EAE6DF]/88"
+              ? "bg-gradient-to-t from-[#EAE6DF] via-[#EAE6DF]/52 to-[#EAE6DF]/70"
               : "bg-gradient-to-t from-[#09090B] via-[#09090B]/25 to-[#09090B]/55"
           }`}
         />
