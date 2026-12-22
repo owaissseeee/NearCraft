@@ -415,20 +415,20 @@ html[data-theme="light"] .spotlight-card:hover {
 }
 
 html[data-theme="light"] .hobby-card-img {
-  opacity: 0.24;
-  filter: brightness(1.06) contrast(0.95) grayscale(25%);
+  opacity: 0.56;
+  filter: brightness(1.42) contrast(1.02) saturate(0.85);
 }
 
 html[data-theme="light"] .group:hover .hobby-card-img {
-  opacity: 0.34;
-  filter: brightness(1.04) contrast(1) grayscale(10%);
+  opacity: 0.72;
+  filter: brightness(1.48) contrast(1.05) saturate(0.92);
 }
 
 html[data-theme="light"] .hobby-card-scrim {
   background: linear-gradient(
     to bottom,
-    rgba(243, 241, 236, 0.72) 0%,
-    rgba(243, 241, 236, 0.84) 58%,
+    rgba(243, 241, 236, 0.34) 0%,
+    rgba(243, 241, 236, 0.52) 60%,
     #F3F1EC 100%
   );
 }
