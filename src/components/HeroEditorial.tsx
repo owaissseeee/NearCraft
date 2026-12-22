@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { Search, MapPin, ArrowDown } from "lucide-react";
+import { useApp } from "./AppProvider";
 import { AppSelect } from "./AppSelect";
 import { formatDistanceLabel } from "@/lib/geo";
 
@@ -70,10 +71,14 @@ export function HeroEditorial({
   latencyMs,
   newSellerSharePercent,
 }: HeroEditorialProps) {
+  const { theme } = useApp();
   const scopeRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [videoReady, setVideoReady] = useState(false);
+
+  const themeRef = useRef(theme);
+  themeRef.current = theme;
 
   useEffect(() => {
     const vid = videoRef.current;
@@ -127,8 +132,14 @@ export function HeroEditorial({
           if (c === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         }
-        const alpha = 0.045 + (r / rows) * 0.095;
-        ctx.strokeStyle = `rgba(229, 211, 179, ${alpha.toFixed(3)})`;
+        const alpha =
+          themeRef.current === "light"
+            ? 0.055 + (r / rows) * 0.115
+            : 0.045 + (r / rows) * 0.095;
+        ctx.strokeStyle =
+          themeRef.current === "light"
+            ? `rgba(20, 20, 20, ${alpha.toFixed(3)})`
+            : `rgba(229, 211, 179, ${alpha.toFixed(3)})`;
         ctx.lineWidth = 1;
         ctx.stroke();
       }
@@ -149,7 +160,7 @@ export function HeroEditorial({
       window.removeEventListener("resize", resize);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [theme]);
 
   useGSAP(
     () => {
@@ -241,12 +252,12 @@ export function HeroEditorial({
     <div ref={scopeRef}>
       {/* 100dvh Full-Viewport Hero */}
       <section className="relative -mt-16 flex min-h-[100dvh] flex-col justify-end overflow-hidden bg-[#09090B] px-5 pt-28 pb-10 sm:px-8 sm:pb-14">
-        {/* Procedural Monochrome Contour Fallback (Active while video buffers or if blocked) */}
+        {/* Procedural Monochrome Contour Layer */}
         <canvas
           ref={canvasRef}
           aria-hidden="true"
           className={`pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-700 ${
-            videoReady ? "opacity-0" : "opacity-100"
+            theme === "light" || !videoReady ? "opacity-100" : "opacity-0"
           }`}
         />
 
@@ -254,7 +265,11 @@ export function HeroEditorial({
         <div
           aria-hidden="true"
           className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ${
-            videoReady ? "opacity-90" : "opacity-0"
+            videoReady
+              ? theme === "light"
+                ? "opacity-15 grayscale contrast-125"
+                : "opacity-90"
+              : "opacity-0"
           }`}
         >
           <video
@@ -272,10 +287,14 @@ export function HeroEditorial({
           />
         </div>
 
-        {/* Smooth Bottom Gradient Scrim into #09090B */}
+        {/* Smooth Gradient Scrim adapting to Obsidian Dark / Editorial Paper Light */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#09090B] via-[#09090B]/25 to-[#09090B]/55"
+          className={`pointer-events-none absolute inset-0 transition-colors duration-300 ${
+            theme === "light"
+              ? "bg-gradient-to-t from-[#EAE6DF] via-[#EAE6DF]/72 to-[#EAE6DF]/88"
+              : "bg-gradient-to-t from-[#09090B] via-[#09090B]/25 to-[#09090B]/55"
+          }`}
         />
 
         {/* Editorial Guide Lines */}

@@ -7,9 +7,12 @@ import React, {
   useEffect,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { DEFAULT_LOCATION } from "@/lib/neighborhoods";
 import { CheckCircle2, AlertCircle, X } from "lucide-react";
+
+export type ThemeMode = "dark" | "light";
 
 export interface SessionUser {
   id: string;
@@ -62,12 +65,15 @@ interface AppContextValue {
   setLocationModalOpen: (open: boolean) => void;
   authModalOpen: boolean;
   setAuthModalOpen: (open: boolean) => void;
+  theme: ThemeMode;
+  toggleTheme: (event?: React.MouseEvent<HTMLElement>) => void;
   showToast: (message: string, tone?: "success" | "error") => void;
 }
 
 const AppContext = createContext<AppContextValue | undefined>(undefined);
 
 const STORAGE_KEY = "nearcraft_location_v2";
+const THEME_STORAGE_KEY = "nearcraft_theme";
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<SessionUser | null>(null);
@@ -83,7 +89,106 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [detectingLocation, setDetectingLocation] = useState(false);
   const [locationModalOpen, setLocationModalOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [theme, setTheme] = useState<ThemeMode>("light");
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+
+  useEffect(() => {
+    try {
+      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+      const initial: ThemeMode = savedTheme === "dark" ? "dark" : "light";
+      setTheme(initial);
+      document.documentElement.setAttribute("data-theme", initial);
+      document.documentElement.style.colorScheme = initial;
+    } catch {
+      document.documentElement.setAttribute("data-theme", "light");
+      document.documentElement.style.colorScheme = "light";
+    }
+  }, []);
+
+  const toggleTheme = useCallback(
+    (event?: React.MouseEvent<HTMLElement>) => {
+      const next: ThemeMode = theme === "dark" ? "light" : "dark";
+
+      const commitTheme = () => {
+        setTheme(next);
+        document.documentElement.setAttribute("data-theme", next);
+        document.documentElement.style.colorScheme = next;
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, next);
+        } catch {
+          // ignore storage failure
+        }
+      };
+
+      const reduceMotion =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      const docWithTransition = document as Document & {
+        startViewTransition?: (cb: () => void) => {
+          ready: Promise<void>;
+          finished: Promise<void>;
+        };
+      };
+
+      if (!reduceMotion && typeof docWithTransition.startViewTransition === "function") {
+        const rect = event?.currentTarget?.getBoundingClientRect();
+        const x =
+          event && event.clientX > 0
+            ? event.clientX
+            : rect
+              ? rect.left + rect.width / 2
+              : window.innerWidth - 96;
+        const y =
+          event && event.clientY > 0
+            ? event.clientY
+            : rect
+              ? rect.top + rect.height / 2
+              : 32;
+
+        const maxRadius = Math.hypot(
+          Math.max(x, window.innerWidth - x),
+          Math.max(y, window.innerHeight - y)
+        );
+
+        const transition = docWithTransition.startViewTransition(() => {
+          flushSync(() => {
+            commitTheme();
+          });
+        });
+
+        transition.ready
+          .then(() => {
+            document.documentElement.animate(
+              {
+                clipPath: [
+                  `circle(0px at ${x}px ${y}px)`,
+                  `circle(${maxRadius}px at ${x}px ${y}px)`,
+                ],
+              },
+              {
+                duration: 540,
+                easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                pseudoElement: "::view-transition-new(root)",
+              }
+            );
+          })
+          .catch(() => {
+            // fallback already applied synchronously
+          });
+        return;
+      }
+
+      if (!reduceMotion) {
+        document.documentElement.classList.add("theme-transition");
+        window.setTimeout(() => {
+          document.documentElement.classList.remove("theme-transition");
+        }, 420);
+      }
+      commitTheme();
+    },
+    [theme]
+  );
 
   const showToast = useCallback((message: string, tone: "success" | "error" = "success") => {
     const id = Date.now() + Math.floor(Math.random() * 1000);
@@ -282,6 +387,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           setLocationModalOpen,
           authModalOpen,
           setAuthModalOpen,
+          theme,
+          toggleTheme,
           showToast,
         }}
       >

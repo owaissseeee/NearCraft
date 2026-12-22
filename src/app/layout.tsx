@@ -47,8 +47,17 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-theme="light"
+      suppressHydrationWarning
       className={`${instrumentSerif.variable} ${plusJakarta.variable} ${jetbrains.variable}`}
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem('nearcraft_theme');var m=t==='dark'?'dark':'light';document.documentElement.setAttribute('data-theme',m);document.documentElement.style.colorScheme=m;}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="flex min-h-dvh flex-col bg-[#09090B] text-[#FAFAFA] antialiased">
         <AppProvider>
           <Navbar />

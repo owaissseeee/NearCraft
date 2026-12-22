@@ -538,11 +538,11 @@ function DiscoveryContent() {
                         alt={`${item.category} craft backdrop for ${item.title}`}
                         fill
                         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                        className="portrait-zoom pointer-events-none object-cover opacity-60 brightness-75 saturate-90 transition-[transform,opacity,filter] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105 group-hover:opacity-75 group-hover:brightness-95"
+                        className="portrait-zoom hobby-card-img pointer-events-none object-cover transition-[transform,opacity,filter] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
                       />
                       <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#09090B]/40 via-[#09090B]/58 to-[#111114]"
+                        className="hobby-card-scrim pointer-events-none absolute inset-0"
                       />
 
                       <div className="relative z-10">

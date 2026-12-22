@@ -13,6 +13,8 @@ import {
   Menu,
   X,
   MapPin,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { useApp } from "./AppProvider";
 
@@ -27,6 +29,8 @@ export function Navbar() {
     setAuthModalOpen,
     switchDemoRole,
     logout,
+    theme,
+    toggleTheme,
   } = useApp();
 
   const [demoMenuOpen, setDemoMenuOpen] = useState(false);
@@ -178,8 +182,42 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Right: Demo Role + Sign In + List a Skill CTA */}
+        {/* Right: Theme Toggle + Demo Role + Sign In + List a Skill CTA */}
         <div className="hidden items-center gap-2.5 whitespace-nowrap lg:flex">
+          <button
+            type="button"
+            onClick={(e) => toggleTheme(e)}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            className="btn-tactile flex h-9 w-9 items-center justify-center rounded-lg border border-[#242429] bg-[#111114] text-[#E5D3B3] hover:border-[#E5D3B3]/40"
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              {theme === "dark" ? (
+                <motion.span
+                  key="sun"
+                  initial={{ opacity: 0, rotate: -65, scale: 0.7 }}
+                  animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                  exit={{ opacity: 0, rotate: 65, scale: 0.7 }}
+                  transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+                  className="flex items-center justify-center"
+                >
+                  <Sun className="h-4 w-4" aria-hidden="true" />
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="moon"
+                  initial={{ opacity: 0, rotate: 65, scale: 0.7 }}
+                  animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                  exit={{ opacity: 0, rotate: -65, scale: 0.7 }}
+                  transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+                  className="flex items-center justify-center"
+                >
+                  <Moon className="h-4 w-4" aria-hidden="true" />
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </button>
+
           <div className="relative" ref={demoRef}>
             <button
               type="button"
@@ -324,6 +362,19 @@ export function Navbar() {
 
         {/* Mobile Burger */}
         <div className="flex items-center gap-2 lg:hidden">
+          <button
+            type="button"
+            onClick={(e) => toggleTheme(e)}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            className="btn-tactile flex h-9 w-9 items-center justify-center rounded-lg border border-[#242429] bg-[#111114] text-[#E5D3B3]"
+          >
+            {theme === "dark" ? (
+              <Sun className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Moon className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+
           <button
             type="button"
             onClick={() => setLocationModalOpen(true)}
